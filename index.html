@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixel Growth</title>
+<style>
+  /* Bitcorp ERP dark theme tokens */
+  :root {
+    --bg-surface: #12181d;
+    --bg-elevated: #1a2329;
+    --bg-hover: #243039;
+    --border: #2a3540;
+    --text: #f6f7f8;
+    --text-secondary: #d4d8da;
+    --text-muted: #6a757d;
+    --primary: #3399ff;
+    --primary-hover: #1a85f0;
+    --primary-active: #0070e0;
+    --error: #ff6b6b;
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -2px rgba(0, 0, 0, 0.2);
+    --motion-base: 200ms;
+    --ease: cubic-bezier(0.4, 0, 0.2, 1);
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --sidebar-w: 280px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    display: flex;
+    background: var(--bg-surface);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
+    line-height: 22px;
+  }
+
+  /* ---------- Sidebar ---------- */
+  aside {
+    width: var(--sidebar-w);
+    flex: none;
+    height: 100%;
+    background: var(--bg-surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 24px 16px 16px;
+    gap: 20px;
+    overflow-y: auto;
+  }
+  aside h1 { margin: 0; font-size: 20px; font-weight: 600; line-height: 28px; }
+  aside .subtitle { margin: 2px 0 0; font-size: 12px; line-height: 20px; color: var(--text-muted); }
+
+  .label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin: 0 0 8px;
+  }
+
+  .mode-list { display: flex; flex-direction: column; gap: 4px; }
+  .mode {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-radius: var(--radius-md);
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background var(--motion-base) var(--ease), color var(--motion-base) var(--ease);
+  }
+  .mode:hover { background: var(--bg-hover); }
+  .mode.active { background: rgba(51, 153, 255, 0.15); color: #66b3ff; font-weight: 600; }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--bg-hover);
+    outline: none;
+    margin: 10px 0 4px;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--primary);
+    cursor: pointer;
+    transition: background var(--motion-base) var(--ease);
+  }
+  input[type="range"]::-webkit-slider-thumb:hover { background: var(--primary-hover); }
+  input[type="range"]::-moz-range-thumb {
+    width: 16px; height: 16px; border: none; border-radius: 50%;
+    background: var(--primary); cursor: pointer;
+  }
+  .slider-value { font-size: 12px; color: var(--text-muted); }
+
+  input[type="text"] {
+    width: 100%;
+    height: 36px;
+    padding: 0 10px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 13px;
+    outline: none;
+    transition: border-color var(--motion-base) var(--ease), box-shadow var(--motion-base) var(--ease);
+  }
+  input[type="text"]:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(51, 153, 255, 0.15);
+  }
+  .input-error {
+    display: none;
+    margin: 6px 0 0;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--error);
+  }
+  .input-error.show { display: block; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip {
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: 12px;
+    line-height: 18px;
+    padding: 2px 10px;
+    border-radius: 9999px;
+    cursor: pointer;
+    transition: background var(--motion-base) var(--ease), border-color var(--motion-base) var(--ease);
+  }
+  .chip:hover { background: var(--bg-hover); border-color: #4a6070; }
+
+  .seg { display: flex; gap: 0; margin-top: 8px; border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; }
+  .seg button {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: 12px;
+    padding: 5px 0;
+    cursor: pointer;
+    transition: background var(--motion-base) var(--ease);
+  }
+  .seg button.active { background: rgba(51, 153, 255, 0.15); color: #66b3ff; font-weight: 600; }
+
+  .swatches { display: flex; flex-direction: column; gap: 4px; }
+  .swatch {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: var(--radius-md);
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font: inherit;
+    cursor: pointer;
+    transition: background var(--motion-base) var(--ease);
+  }
+  .swatch:hover { background: var(--bg-hover); }
+  .swatch.active { background: rgba(51, 153, 255, 0.15); color: #66b3ff; font-weight: 600; }
+  .swatch .dots { display: flex; gap: 3px; }
+  .swatch .dots i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+
+  .btn-row { display: flex; gap: 8px; }
+  .btn {
+    flex: 1;
+    height: 40px;
+    padding: 0 16px;
+    border: none;
+    border-radius: var(--radius-md);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background var(--motion-base) var(--ease);
+  }
+  .btn.secondary { background: var(--bg-elevated); color: var(--text-secondary); }
+  .btn.secondary:hover { background: var(--bg-hover); }
+  .btn.primary { background: var(--primary); color: #0b1116; }
+  .btn.primary:hover { background: var(--primary-hover); }
+  .btn.primary:active { background: var(--primary-active); }
+
+  footer {
+    margin-top: auto;
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+    font-size: 12px;
+    line-height: 20px;
+    color: var(--text-muted);
+  }
+  footer .stat { display: flex; justify-content: space-between; }
+  footer .stat b { color: var(--text-secondary); font-weight: 500; font-variant-numeric: tabular-nums; }
+  footer .hint { margin-top: 8px; }
+
+  /* ---------- Canvas area ---------- */
+  main { position: relative; flex: 1; height: 100%; background: #14100f; }
+  canvas#gl { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; cursor: crosshair; }
+  canvas#fade {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; opacity: 0;
+  }
+  canvas#fade.fading { transition: opacity 2.5s var(--ease); }
+
+  #nogl {
+    position: absolute; inset: 0;
+    display: none;
+    align-items: center; justify-content: center;
+    text-align: center; color: var(--text-secondary); padding: 24px;
+  }
+  #nogl.show { display: flex; }
+</style>
+</head>
+<body>
+<aside>
+  <div>
+    <h1>Pixel Growth</h1>
+    <p class="subtitle">Growing fractals, pixel by pixel</p>
+  </div>
+
+  <section>
+    <p class="label">Fractal</p>
+    <div class="mode-list" id="modes">
+      <button class="mode active" data-mode="uw">Cellular automaton</button>
+      <button class="mode" data-mode="mandelbrot">Mandelbrot</button>
+      <button class="mode" data-mode="koch">Koch snowflake</button>
+    </div>
+  </section>
+
+  <section id="engineControls"></section>
+
+  <section>
+    <p class="label">Speed</p>
+    <input type="range" id="speed" min="1" max="60" step="1" value="10">
+    <span class="slider-value"><span id="speedVal">10</span> <span id="speedUnit">generations / s</span></span>
+  </section>
+
+  <section>
+    <p class="label">Palette</p>
+    <div class="swatches" id="palettes"></div>
+  </section>
+
+  <section class="btn-row">
+    <button class="btn secondary" id="pause">Pause</button>
+    <button class="btn primary" id="reseed">Reseed</button>
+  </section>
+
+  <footer>
+    <div id="hud"></div>
+    <div class="hint" id="hint">Click the canvas to plant extra seeds.</div>
+  </footer>
+</aside>
+
+<main>
+  <canvas id="gl"></canvas>
+  <canvas id="fade"></canvas>
+  <div id="nogl"><p>WebGL2 is not available in this browser.<br>The fractal needs a GPU to grow.</p></div>
+</main>
+
+<script>
+'use strict';
+
+/* ================= palettes ================= */
+
+const PALETTES = {
+  salmon: { name: 'Salmon', bg: '#14100f', colors: ['#ffd9dc', '#f3b3b8', '#e89aa0', '#d4848b', '#b86a72', '#9a555e'] },
+  ember:  { name: 'Ember',  bg: '#120d08', colors: ['#ffe8c2', '#ffc878', '#f59e3d', '#d97718', '#a8500f', '#7a3508'] },
+  mint:   { name: 'Mint',   bg: '#0a1410', colors: ['#d8ffe8', '#a3f0c4', '#6cd99e', '#3eb377', '#2a8a59', '#1d6340'] },
+  ice:    { name: 'Ice',    bg: '#0a0f16', colors: ['#e0f0ff', '#b3d9ff', '#80bdff', '#4d9fff', '#2e7cd6', '#1f5aa3'] },
+};
+
+function hexToRgb(hex) {
+  const v = parseInt(hex.slice(1), 16);
+  return [(v >> 16 & 255) / 255, (v >> 8 & 255) / 255, (v & 255) / 255];
+}
+
+/* ================= URL params ================= */
+
+const params = new URLSearchParams(location.search);
+let speed = Math.min(60, Math.max(1, parseInt(params.get('speed'), 10) || 10));
+let paletteId = PALETTES[params.get('palette')] ? params.get('palette') : 'salmon';
+
+function updateURL() {
+  const q = new URLSearchParams();
+  if (activeEngine.id !== 'uw') q.set('mode', activeEngine.id);
+  if (paletteId !== 'salmon') q.set('palette', paletteId);
+  if (speed !== 10) q.set('speed', String(speed));
+  if (mandelbrot.formula !== 'z^2 + c') q.set('formula', mandelbrot.formula);
+  if (uw.ruleString !== 'B1/S012345678') q.set('rule', uw.ruleString);
+  if (uw.neighborhood !== 0) q.set('nb', 'moore');
+  const s = q.toString();
+  history.replaceState(null, '', s ? '?' + s : location.pathname);
+}
+
+/* ================= WebGL setup ================= */
+
+const canvas = document.getElementById('gl');
+const gl = canvas.getContext('webgl2', { antialias: false });
+if (!gl) {
+  document.getElementById('nogl').classList.add('show');
+  throw new Error('WebGL2 unavailable');
+}
+
+const VERT = `#version 300 es
+void main() {
+  vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
+  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+}`;
+
+function compileShader(type, src) {
+  const sh = gl.createShader(type);
+  gl.shaderSource(sh, src);
+  gl.compileShader(sh);
+  if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+    const log = gl.getShaderInfoLog(sh);
+    gl.deleteShader(sh);
+    throw new Error(log);
+  }
+  return sh;
+}
+
+function buildProgram(fragSrc) {
+  const p = gl.createProgram();
+  gl.attachShader(p, compileShader(gl.VERTEX_SHADER, VERT));
+  gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fragSrc));
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+    const log = gl.getProgramInfoLog(p);
+    gl.deleteProgram(p);
+    throw new Error(log);
+  }
+  return p;
+}
+
+/* ================= shared camera / view state ================= */
+
+let viewW = 0, viewH = 0;
+let scale = 24; // screen px per cell (UW / Koch shared camera)
+let activePalette;
+let paused = false;
+
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = canvas.getBoundingClientRect();
+  viewW = Math.max(1, Math.round(rect.width * dpr));
+  viewH = Math.max(1, Math.round(rect.height * dpr));
+  if (canvas.width !== viewW || canvas.height !== viewH) {
+    canvas.width = viewW;
+    canvas.height = viewH;
+  }
+}
+window.addEventListener('resize', resize);
+resize();
+
+/* ================= blit pass (Mandelbrot low-res + Koch texture) ================= */
+
+const BLIT_FRAG = `#version 300 es
+precision highp float;
+uniform sampler2D uTex;
+uniform vec2 uViewport;
+uniform vec2 uUVScale;
+uniform vec2 uUVOffset;
+uniform vec3 uBg;
+out vec4 frag;
+void main() {
+  vec2 uv = (gl_FragCoord.xy / uViewport) * uUVScale + uUVOffset;
+  if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) { frag = vec4(uBg, 1.0); return; }
+  frag = texture(uTex, uv);
+}`;
+
+let blitProg = null, uBlit = null;
+function initBlit() {
+  if (blitProg) return;
+  blitProg = buildProgram(BLIT_FRAG);
+  uBlit = {
+    tex: gl.getUniformLocation(blitProg, 'uTex'),
+    viewport: gl.getUniformLocation(blitProg, 'uViewport'),
+    uvScale: gl.getUniformLocation(blitProg, 'uUVScale'),
+    uvOffset: gl.getUniformLocation(blitProg, 'uUVOffset'),
+    bg: gl.getUniformLocation(blitProg, 'uBg'),
+  };
+}
+
+function blit(tex, uvScale, uvOffset) {
+  gl.useProgram(blitProg);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.viewport(0, 0, viewW, viewH);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.uniform1i(uBlit.tex, 0);
+  gl.uniform2f(uBlit.viewport, viewW, viewH);
+  gl.uniform2f(uBlit.uvScale, uvScale[0], uvScale[1]);
+  gl.uniform2f(uBlit.uvOffset, uvOffset[0], uvOffset[1]);
+  gl.uniform3fv(uBlit.bg, activePalette.bgRgb);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+
+/* ================= expression compiler (Mandelbrot formulas) ================= */
+
+const FORMULA_FUNCS = ['abs', 'sin', 'cos', 'exp'];
+
+function tokenizeFormula(src) {
+  const out = [];
+  let i = 0;
+  while (i < src.length) {
+    const ch = src[i];
+    if (/\s/.test(ch)) { i++; continue; }
+    if (/[0-9.]/.test(ch)) {
+      let j = i;
+      while (j < src.length && /[0-9.]/.test(src[j])) j++;
+      const s = src.slice(i, j);
+      if (!/^\d+(\.\d+)?$/.test(s)) throw new Error(`bad number "${s}"`);
+      out.push({ t: 'num', v: s });
+      i = j;
+      continue;
+    }
+    if (/[a-z]/i.test(ch)) {
+      let j = i;
+      while (j < src.length && /[a-z]/i.test(src[j])) j++;
+      const s = src.slice(i, j).toLowerCase();
+      if (s === 'z' || s === 'c') out.push({ t: 'var', v: s });
+      else if (FORMULA_FUNCS.includes(s)) out.push({ t: 'fn', v: s });
+      else throw new Error(`unknown name "${s}"`);
+      i = j;
+      continue;
+    }
+    if ('+-*/^()'.includes(ch)) { out.push({ t: ch }); i++; continue; }
+    throw new Error(`unexpected "${ch}"`);
+  }
+  if (!out.length) throw new Error('empty formula');
+  return out;
+}
+
+function parseFormula(src) {
+  const toks = tokenizeFormula(src);
+  let p = 0;
+  const peek = () => toks[p];
+  const expect = t => {
+    if (!toks[p] || toks[p].t !== t) throw new Error(`expected "${t}"`);
+    return toks[p++];
+  };
+  function expr() {
+    let n = term();
+    while (peek() && (peek().t === '+' || peek().t === '-')) {
+      const op = toks[p++].t;
+      n = { k: op, a: n, b: term() };
+    }
+    return n;
+  }
+  function term() {
+    let n = unary();
+    while (peek() && (peek().t === '*' || peek().t === '/')) {
+      const op = toks[p++].t;
+      n = { k: op, a: n, b: unary() };
+    }
+    return n;
+  }
+  function unary() {
+    if (peek() && peek().t === '-') { p++; return { k: 'neg', a: unary() }; }
+    return power();
+  }
+  function power() {
+    const base = atom();
+    if (peek() && peek().t === '^') {
+      p++;
+      const e = atom();
+      if (e.k !== 'num' || !/^\d+$/.test(e.v) || +e.v < 1 || +e.v > 8) {
+        throw new Error('exponent must be an integer 1-8');
+      }
+      return { k: 'pow', a: base, n: +e.v };
+    }
+    return base;
+  }
+  function atom() {
+    const t = peek();
+    if (!t) throw new Error('unexpected end of formula');
+    if (t.t === 'num') { p++; return { k: 'num', v: t.v }; }
+    if (t.t === 'var') { p++; return { k: 'var', v: t.v }; }
+    if (t.t === 'fn') { p++; expect('('); const a = expr(); expect(')'); return { k: 'fn', f: t.v, a }; }
+    if (t.t === '(') { p++; const a = expr(); expect(')'); return a; }
+    throw new Error('unexpected token');
+  }
+  const ast = expr();
+  if (p < toks.length) throw new Error('unexpected trailing input');
+  return ast;
+}
+
+function emitGLSL(n) {
+  switch (n.k) {
+    case 'num': return `vec2(${n.v.includes('.') ? n.v : n.v + '.0'}, 0.0)`;
+    case 'var': return n.v;
+    case '+': return `(${emitGLSL(n.a)} + ${emitGLSL(n.b)})`;
+    case '-': return `(${emitGLSL(n.a)} - ${emitGLSL(n.b)})`;
+    case '*': return `cmul(${emitGLSL(n.a)}, ${emitGLSL(n.b)})`;
+    case '/': return `cdiv(${emitGLSL(n.a)}, ${emitGLSL(n.b)})`;
+    case 'neg': return `(-${emitGLSL(n.a)})`;
+    case 'pow': {
+      const b = emitGLSL(n.a);
+      let s = b;
+      for (let i = 1; i < n.n; i++) s = `cmul(${b}, ${s})`;
+      return s;
+    }
+    case 'fn': return `c${n.f}(${emitGLSL(n.a)})`;
+  }
+}
+
+function compileFormulaToGLSL(src) {
+  return emitGLSL(parseFormula(src)); // throws on bad input
+}
+
+// CPU twin of the GLSL emission - used to scout interesting zoom targets
+function makeEvaluator(ast) {
+  switch (ast.k) {
+    case 'num': { const v = parseFloat(ast.v); return () => [v, 0]; }
+    case 'var': return ast.v === 'z' ? z => z : (z, c) => c;
+    case '+': { const A = makeEvaluator(ast.a), B = makeEvaluator(ast.b);
+      return (z, c) => { const a = A(z, c), b = B(z, c); return [a[0] + b[0], a[1] + b[1]]; }; }
+    case '-': { const A = makeEvaluator(ast.a), B = makeEvaluator(ast.b);
+      return (z, c) => { const a = A(z, c), b = B(z, c); return [a[0] - b[0], a[1] - b[1]]; }; }
+    case '*': { const A = makeEvaluator(ast.a), B = makeEvaluator(ast.b);
+      return (z, c) => { const a = A(z, c), b = B(z, c); return [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]]; }; }
+    case '/': { const A = makeEvaluator(ast.a), B = makeEvaluator(ast.b);
+      return (z, c) => { const a = A(z, c), b = B(z, c);
+        const d = Math.max(b[0] * b[0] + b[1] * b[1], 1e-12);
+        return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d]; }; }
+    case 'neg': { const A = makeEvaluator(ast.a); return (z, c) => { const a = A(z, c); return [-a[0], -a[1]]; }; }
+    case 'pow': { const A = makeEvaluator(ast.a), n = ast.n;
+      return (z, c) => { const b = A(z, c); let r = b;
+        for (let i = 1; i < n; i++) r = [r[0] * b[0] - r[1] * b[1], r[0] * b[1] + r[1] * b[0]];
+        return r; }; }
+    case 'fn': { const A = makeEvaluator(ast.a);
+      switch (ast.f) {
+        case 'abs': return (z, c) => { const a = A(z, c); return [Math.abs(a[0]), Math.abs(a[1])]; };
+        case 'sin': return (z, c) => { const a = A(z, c); return [Math.sin(a[0]) * Math.cosh(a[1]), Math.cos(a[0]) * Math.sinh(a[1])]; };
+        case 'cos': return (z, c) => { const a = A(z, c); return [Math.cos(a[0]) * Math.cosh(a[1]), -Math.sin(a[0]) * Math.sinh(a[1])]; };
+        case 'exp': return (z, c) => { const a = A(z, c); const e = Math.exp(a[0]); return [e * Math.cos(a[1]), e * Math.sin(a[1])]; };
+      }
+    }
+  }
+}
+
+/* ================= CA rule parser ================= */
+
+function parseRule(str) {
+  const m = /^B([0-8]*)\/S([0-8]*)$/i.exec(str.trim());
+  if (!m) throw new Error('rule must look like B3/S23');
+  const mask = digits => [...digits].reduce((acc, d) => acc | (1 << +d), 0);
+  const born = mask(m[1]);
+  if (born === 0) throw new Error('birth set is empty - nothing can grow');
+  if (born & 1) throw new Error('B0 not supported (instant infinite birth)');
+  return { born, survive: mask(m[2]) };
+}
+
+/* ================= engine: cellular automaton (Ulam-Warburton default) ================= */
+
+const CA_SIM_FRAG = `#version 300 es
+precision highp float;
+precision highp int;
+uniform highp usampler2D uPrev;
+uniform uint uGen;          // palette band 1-6, never 0
+uniform uint uBorn;         // bitmask over live-neighbor count
+uniform uint uSurvive;
+uniform int uNeighborhood;  // 0 = von Neumann, 1 = Moore
+out uvec4 outState;
+
+uint alive(ivec2 c, ivec2 sz) {
+  if (c.x < 0 || c.y < 0 || c.x >= sz.x || c.y >= sz.y) return 0u;
+  return texelFetch(uPrev, c, 0).r > 0u ? 1u : 0u;
+}
+
+void main() {
+  ivec2 sz = textureSize(uPrev, 0);
+  ivec2 c = ivec2(gl_FragCoord.xy);
+  uint me = texelFetch(uPrev, c, 0).r;
+  uint n = alive(c + ivec2(1, 0), sz) + alive(c - ivec2(1, 0), sz)
+         + alive(c + ivec2(0, 1), sz) + alive(c - ivec2(0, 1), sz);
+  if (uNeighborhood == 1) {
+    n += alive(c + ivec2(1, 1), sz) + alive(c + ivec2(1, -1), sz)
+       + alive(c + ivec2(-1, 1), sz) + alive(c + ivec2(-1, -1), sz);
+  }
+  uint bit = 1u << n;
+  if (me > 0u) {
+    outState = uvec4((uSurvive & bit) != 0u ? me : 0u, 0u, 0u, 0u);
+  } else {
+    outState = uvec4((uBorn & bit) != 0u ? uGen : 0u, 0u, 0u, 0u);
+  }
+}`;
+
+const CA_RENDER_FRAG = `#version 300 es
+precision highp float;
+precision highp int;
+uniform highp usampler2D uState;
+uniform vec2 uViewport;
+uniform vec2 uCenter;
+uniform float uScale;
+uniform vec3 uPalette[6];
+uniform vec3 uBg;
+out vec4 frag;
+void main() {
+  vec2 simPos = (gl_FragCoord.xy - 0.5 * uViewport) / uScale + uCenter;
+  ivec2 c = ivec2(floor(simPos));
+  ivec2 sz = textureSize(uState, 0);
+  uint v = 0u;
+  if (c.x >= 0 && c.y >= 0 && c.x < sz.x && c.y < sz.y) v = texelFetch(uState, c, 0).r;
+  if (v == 0u) { frag = vec4(uBg, 1.0); return; }
+  frag = vec4(uPalette[int(v) - 1], 1.0);
+}`;
+
+const CA_PRESETS = [
+  { name: 'Ulam-Warburton', rule: 'B1/S012345678', nb: 0 },
+  { name: 'Life', rule: 'B3/S23', nb: 1 },
+  { name: 'Replicator', rule: 'B1357/S1357', nb: 1 },
+  { name: 'Seeds', rule: 'B2/S', nb: 1 },
+];
+
+const uw = (() => {
+  let inited = false;
+  let simProg, renderProg, uSim, uRender;
+  let textures, fbos;
+  let SIM = 4096, C = 2048;
+  let src = 0;
+  let gen = 0;
+  let radius = 1;
+  const seedData = new Uint16Array(1);
+  const SOUP = 96; // initial random patch size for rules with death
+  let soupData = null;
+
+  // rule state
+  let ruleString = 'B1/S012345678';
+  let born = 1 << 1;
+  let survive = 0x1FF;
+  let neighborhood = 0; // 0 von Neumann, 1 Moore
+  let monotone = true;  // survive-all => structure only grows => scissor optimization valid
+
+  function genBand() { return ((gen - 1) % 6) + 1; }
+
+  function createStateTexture() {
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.R16UI, SIM, SIM);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return tex;
+  }
+
+  function init() {
+    if (inited) return;
+    inited = true;
+    SIM = Math.min(4096, gl.getParameter(gl.MAX_TEXTURE_SIZE));
+    C = SIM >> 1;
+    simProg = buildProgram(CA_SIM_FRAG);
+    renderProg = buildProgram(CA_RENDER_FRAG);
+    uSim = {
+      prev: gl.getUniformLocation(simProg, 'uPrev'),
+      gen: gl.getUniformLocation(simProg, 'uGen'),
+      born: gl.getUniformLocation(simProg, 'uBorn'),
+      survive: gl.getUniformLocation(simProg, 'uSurvive'),
+      neighborhood: gl.getUniformLocation(simProg, 'uNeighborhood'),
+    };
+    uRender = {
+      state: gl.getUniformLocation(renderProg, 'uState'),
+      viewport: gl.getUniformLocation(renderProg, 'uViewport'),
+      center: gl.getUniformLocation(renderProg, 'uCenter'),
+      scale: gl.getUniformLocation(renderProg, 'uScale'),
+      palette: gl.getUniformLocation(renderProg, 'uPalette'),
+      bg: gl.getUniformLocation(renderProg, 'uBg'),
+    };
+    textures = [createStateTexture(), createStateTexture()];
+    fbos = textures.map(tex => {
+      const fbo = gl.createFramebuffer();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+      return fbo;
+    });
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    reset();
+  }
+
+  function writeCell(x, y, value) {
+    seedData[0] = value;
+    gl.bindTexture(gl.TEXTURE_2D, textures[src]);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, x, y, 1, 1, gl.RED_INTEGER, gl.UNSIGNED_SHORT, seedData);
+  }
+
+  function reset() {
+    const zero = new Uint32Array([0, 0, 0, 0]);
+    for (const fbo of fbos) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+      gl.clearBufferuiv(gl.COLOR, 0, zero);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gen = 1;
+    if (monotone) {
+      // pure-growth rules bloom from a single cell
+      radius = 1;
+      writeCell(C, C, 1);
+    } else {
+      // rules with death need a random soup to get going
+      if (!soupData) soupData = new Uint16Array(SOUP * SOUP);
+      for (let i = 0; i < soupData.length; i++) {
+        soupData[i] = Math.random() < 0.35 ? 1 + (Math.random() * 6 | 0) : 0;
+      }
+      gl.bindTexture(gl.TEXTURE_2D, textures[src]);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, C - SOUP / 2, C - SOUP / 2, SOUP, SOUP,
+        gl.RED_INTEGER, gl.UNSIGNED_SHORT, soupData);
+      radius = SOUP / 2 + 2;
+    }
+  }
+
+  function setRule(str, nb) {
+    const r = parseRule(str); // throws on bad input
+    ruleString = str.toUpperCase().replace(/\s+/g, '');
+    born = r.born;
+    survive = r.survive;
+    neighborhood = nb;
+    monotone = survive === 0x1FF;
+  }
+
+  function step() {
+    gen++;
+    radius = Math.min(radius + (monotone ? 1 : 0.5), C - 2);
+
+    gl.useProgram(simProg);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbos[1 - src]);
+    gl.viewport(0, 0, SIM, SIM);
+    if (monotone) {
+      const margin = Math.min(Math.ceil(radius) + 1, C - 1);
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(C - margin, C - margin, margin * 2 + 1, margin * 2 + 1);
+    }
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, textures[src]);
+    gl.uniform1i(uSim.prev, 0);
+    gl.uniform1ui(uSim.gen, genBand());
+    gl.uniform1ui(uSim.born, born);
+    gl.uniform1ui(uSim.survive, survive);
+    gl.uniform1i(uSim.neighborhood, neighborhood);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (monotone) gl.disable(gl.SCISSOR_TEST);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    src = 1 - src;
+  }
+
+  function render(vw, vh) {
+    gl.useProgram(renderProg);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, vw, vh);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, textures[src]);
+    gl.uniform1i(uRender.state, 0);
+    gl.uniform2f(uRender.viewport, vw, vh);
+    gl.uniform2f(uRender.center, C + 0.5, C + 0.5);
+    gl.uniform1f(uRender.scale, scale);
+    gl.uniform3fv(uRender.palette, activePalette.colorsRgb);
+    gl.uniform3fv(uRender.bg, activePalette.bgRgb);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  function cameraTarget() {
+    const span = Math.max(16, radius * 2);
+    return Math.min(24, (Math.min(viewW, viewH) * 0.85) / span);
+  }
+
+  function onClick(simX, simY) {
+    const x = Math.round(simX), y = Math.round(simY);
+    if (x < 1 || y < 1 || x >= SIM - 1 || y >= SIM - 1) return;
+    writeCell(x, y, genBand());
+    radius = Math.min(C - 2, Math.max(radius, Math.max(Math.abs(x - C), Math.abs(y - C)) + 1));
+  }
+
+  function buildControls(container) {
+    const sec = document.createElement('div');
+    sec.innerHTML = `
+      <p class="label">Rule (B/S notation)</p>
+      <input type="text" id="ruleInput" spellcheck="false">
+      <p class="input-error" id="ruleError"></p>
+      <div class="seg" id="nbToggle">
+        <button data-nb="0">von Neumann</button>
+        <button data-nb="1">Moore</button>
+      </div>
+      <div class="chips" id="ruleChips"></div>`;
+    container.appendChild(sec);
+
+    const input = sec.querySelector('#ruleInput');
+    const error = sec.querySelector('#ruleError');
+    const toggle = sec.querySelector('#nbToggle');
+    input.value = ruleString;
+
+    function syncToggle() {
+      toggle.querySelectorAll('button').forEach(b =>
+        b.classList.toggle('active', +b.dataset.nb === neighborhood));
+    }
+    syncToggle();
+
+    function apply(str, nb) {
+      try {
+        setRule(str, nb);
+        error.classList.remove('show');
+        input.value = ruleString;
+        syncToggle();
+        reseedWithCrossfade();
+        updateURL();
+      } catch (e) {
+        error.textContent = e.message;
+        error.classList.add('show');
+      }
+    }
+
+    let deb;
+    input.addEventListener('input', () => {
+      clearTimeout(deb);
+      deb = setTimeout(() => apply(input.value, neighborhood), 400);
+    });
+    toggle.querySelectorAll('button').forEach(b =>
+      b.addEventListener('click', () => apply(input.value, +b.dataset.nb)));
+
+    const chips = sec.querySelector('#ruleChips');
+    for (const p of CA_PRESETS) {
+      const chip = document.createElement('button');
+      chip.className = 'chip';
+      chip.textContent = p.name;
+      chip.addEventListener('click', () => apply(p.rule, p.nb));
+      chips.appendChild(chip);
+    }
+  }
+
+  return {
+    id: 'uw', name: 'Cellular automaton',
+    init, reset, step, render, onClick, cameraTarget, buildControls, setRule,
+    speedUnit: 'generations / s',
+    hint: 'Click the canvas to plant extra seeds.',
+    needsReseed() {
+      if (monotone) return radius >= C - 2 || cameraTarget() < 0.5;
+      return gen > 2400;
+    },
+    hud() {
+      return [
+        { label: 'Rule', value: ruleString },
+        { label: 'Generation', value: String(gen) },
+        { label: 'Cell size', value: scale >= 1 ? scale.toFixed(1) + ' px' : '1/' + (1 / scale).toFixed(1) + ' px' },
+      ];
+    },
+    get ruleString() { return ruleString; },
+    get neighborhood() { return neighborhood; },
+  };
+})();
+
+/* ================= engine: Mandelbrot (escape time, custom formula) ================= */
+
+const MANDEL_FRAG_TEMPLATE = `#version 300 es
+precision highp float;
+uniform vec2 uRes;
+uniform vec2 uCenter;
+uniform float uZoom;
+uniform int uMaxIter;
+uniform vec3 uPalette[6];
+uniform vec3 uBg;
+out vec4 frag;
+vec2 cmul(vec2 a, vec2 b) { return vec2(a.x * b.x - a.y * b.y, a.x * b.y + a.y * b.x); }
+vec2 cdiv(vec2 a, vec2 b) { float d = max(dot(b, b), 1e-12); return vec2(dot(a, b), a.y * b.x - a.x * b.y) / d; }
+vec2 cabs(vec2 a) { return abs(a); }
+vec2 csin(vec2 a) { return vec2(sin(a.x) * cosh(a.y), cos(a.x) * sinh(a.y)); }
+vec2 ccos(vec2 a) { return vec2(cos(a.x) * cosh(a.y), -sin(a.x) * sinh(a.y)); }
+vec2 cexp(vec2 a) { return exp(a.x) * vec2(cos(a.y), sin(a.y)); }
+void main() {
+  vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
+  vec2 c = uCenter + uv * uZoom;
+  vec2 z = vec2(0.0);
+  int it = uMaxIter;
+  for (int i = 0; i < 512; i++) {
+    if (i >= uMaxIter) break;
+    z = __FORMULA__;
+    if (dot(z, z) > 4.0) { it = i; break; }
+  }
+  if (it >= uMaxIter) { frag = vec4(uBg, 1.0); return; }
+  frag = vec4(uPalette[it % 6], 1.0);
+}`;
+
+const MANDEL_TARGETS = [
+  [-0.74364388703, 0.13182590421],  // seahorse valley
+  [0.28693186889, 0.01469589154],   // elephant valley
+  [-0.10109636384, 0.95628651080],  // top bulb spiral
+  [-1.74995768370, 0.00000000003],  // needle / mini-brot
+  [-0.77568377, 0.13646737],        // spiral arm
+];
+
+const ZOOM_START = 3.2;
+const ZOOM_LIMIT = 3.2e-5; // float32 precision wall
+
+const mandelbrot = (() => {
+  let inited = false;
+  let prog = null, uni = null;
+  let lowTex = null, lowFbo = null, lowW = 0, lowH = 0;
+  let formula = 'z^2 + c';
+  let evaluator = makeEvaluator(parseFormula(formula));
+  let zoom = ZOOM_START;
+  let center = [-0.6, 0];
+  let target = MANDEL_TARGETS[0];
+  let targetIdx = 0;
+  let maxIter = 64;
+  let errorEl = null;
+
+  function escapeCount(c, cap) {
+    let z = [0, 0];
+    for (let i = 0; i < cap; i++) {
+      z = evaluator(z, c);
+      if (z[0] * z[0] + z[1] * z[1] > 4) return i;
+      if (!isFinite(z[0]) || !isFinite(z[1])) return i;
+    }
+    return cap;
+  }
+
+  // sample random points; the slowest escapers hug the set's boundary
+  function pickBoundaryTarget() {
+    let best = null, bestIt = -1;
+    for (let i = 0; i < 400; i++) {
+      const c = [-2.2 + Math.random() * 4.4, -2.2 + Math.random() * 4.4];
+      const it = escapeCount(c, 96);
+      if (it >= 96) continue; // interior, skip
+      if (it > bestIt) { bestIt = it; best = c; }
+    }
+    return best || [-0.6, 0];
+  }
+
+  function swapProgram(formulaGLSL) {
+    const srcText = MANDEL_FRAG_TEMPLATE.replace('__FORMULA__', formulaGLSL);
+    const next = buildProgram(srcText); // throws on GLSL error
+    if (prog) gl.deleteProgram(prog);
+    prog = next;
+    uni = {
+      res: gl.getUniformLocation(prog, 'uRes'),
+      center: gl.getUniformLocation(prog, 'uCenter'),
+      zoom: gl.getUniformLocation(prog, 'uZoom'),
+      maxIter: gl.getUniformLocation(prog, 'uMaxIter'),
+      palette: gl.getUniformLocation(prog, 'uPalette'),
+      bg: gl.getUniformLocation(prog, 'uBg'),
+    };
+  }
+
+  function ensureLowRes() {
+    const w = Math.max(160, viewW >> 2), h = Math.max(90, viewH >> 2);
+    if (w === lowW && h === lowH) return;
+    lowW = w; lowH = h;
+    if (lowTex) { gl.deleteTexture(lowTex); gl.deleteFramebuffer(lowFbo); }
+    lowTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, lowTex);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, lowW, lowH);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    lowFbo = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, lowFbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, lowTex, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+
+  function init() {
+    if (inited) return;
+    inited = true;
+    initBlit();
+    swapProgram(compileFormulaToGLSL(formula));
+  }
+
+  function reset() {
+    zoom = ZOOM_START;
+    center = [-0.6, 0];
+    if (formula === 'z^2 + c') {
+      targetIdx = (targetIdx + 1 + Math.floor(Math.random() * (MANDEL_TARGETS.length - 1))) % MANDEL_TARGETS.length;
+      target = MANDEL_TARGETS[targetIdx];
+    } else {
+      target = pickBoundaryTarget();
+    }
+  }
+
+  function setFormula(str) {
+    const ast = parseFormula(str);   // throws
+    swapProgram(emitGLSL(ast));      // throws
+    formula = str.trim();
+    evaluator = makeEvaluator(ast);
+  }
+
+  function tick(now, dt) {
+    if (paused) return;
+    // speed 10 => halve the view span every ~2s
+    const halveSeconds = 20 / Math.max(1, speed);
+    zoom *= Math.pow(0.5, dt / 1000 / halveSeconds);
+    const k = 1 - Math.pow(0.0005, dt / 1000); // center chase, eases as zoom deepens
+    center[0] += (target[0] - center[0]) * k;
+    center[1] += (target[1] - center[1]) * k;
+    maxIter = Math.min(500, Math.round(64 + 56 * Math.log10(ZOOM_START / zoom)));
+  }
+
+  function render(vw, vh) {
+    ensureLowRes();
+    gl.useProgram(prog);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, lowFbo);
+    gl.viewport(0, 0, lowW, lowH);
+    gl.uniform2f(uni.res, lowW, lowH);
+    gl.uniform2f(uni.center, center[0], center[1]);
+    gl.uniform1f(uni.zoom, zoom);
+    gl.uniform1i(uni.maxIter, maxIter);
+    gl.uniform3fv(uni.palette, activePalette.colorsRgb);
+    gl.uniform3fv(uni.bg, activePalette.bgRgb);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    blit(lowTex, [1, 1], [0, 0]);
+  }
+
+  function onClick(simX, simY, px, pyUp) {
+    const ux = (px - 0.5 * viewW) / viewH;
+    const uy = (pyUp - 0.5 * viewH) / viewH;
+    target = [center[0] + ux * zoom, center[1] + uy * zoom];
+  }
+
+  function buildControls(container) {
+    const sec = document.createElement('div');
+    sec.innerHTML = `
+      <p class="label">Iteration formula &nbsp;z &#8594; f(z, c)</p>
+      <input type="text" id="formulaInput" spellcheck="false">
+      <p class="input-error" id="formulaError"></p>
+      <div class="chips" id="formulaChips"></div>`;
+    container.appendChild(sec);
+
+    const input = sec.querySelector('#formulaInput');
+    errorEl = sec.querySelector('#formulaError');
+    input.value = formula;
+
+    function apply(str) {
+      try {
+        setFormula(str);
+        errorEl.classList.remove('show');
+        input.value = formula;
+        reseedWithCrossfade();
+        updateURL();
+      } catch (e) {
+        errorEl.textContent = e.message.split('\n')[0];
+        errorEl.classList.add('show');
+      }
+    }
+
+    let deb;
+    input.addEventListener('input', () => {
+      clearTimeout(deb);
+      deb = setTimeout(() => apply(input.value), 300);
+    });
+
+    const chips = sec.querySelector('#formulaChips');
+    for (const [name, f] of [['Mandelbrot', 'z^2 + c'], ['Multibrot 3', 'z^3 + c'], ['Burning Ship', 'abs(z)^2 + c'], ['Tricorn-ish', 'z^2 + c/z']]) {
+      const chip = document.createElement('button');
+      chip.className = 'chip';
+      chip.textContent = name;
+      chip.addEventListener('click', () => { input.value = f; apply(f); });
+      chips.appendChild(chip);
+    }
+  }
+
+  return {
+    id: 'mandelbrot', name: 'Mandelbrot',
+    init, reset, render, onClick, tick, buildControls, setFormula,
+    ownsCamera: true,
+    step() {},
+    cameraTarget() { return scale; },
+    speedUnit: 'zoom rate',
+    hint: 'Click the canvas to steer the zoom.',
+    needsReseed() { return zoom < ZOOM_LIMIT; },
+    hud() {
+      return [
+        { label: 'Zoom', value: '×' + (ZOOM_START / zoom).toExponential(1).replace('e+', 'e') },
+        { label: 'Iterations', value: String(maxIter) },
+      ];
+    },
+    get formula() { return formula; },
+  };
+})();
+
+/* ================= engine: Koch snowflake ================= */
+
+const KOCH_RES = 512;
+const KOCH_MAX_DEPTH = 5;
+const KOCH_STEPS_PER_DEPTH = 25;
+
+const koch = (() => {
+  let inited = false;
+  let tex = null;
+  let kCanvas = null, kctx = null;
+  let depth = 0;
+  let stepCount = 0;
+  let holdSteps = 0;
+  let rasterKey = '';
+  const cache = [];
+
+  function kochPoints(d) {
+    if (cache[d]) return cache[d];
+    const R = 0.86;
+    let pts = [];
+    for (let i = 0; i < 3; i++) {
+      const a = -Math.PI / 2 + (i * 2 * Math.PI) / 3;
+      pts.push([Math.cos(a) * R, Math.sin(a) * R]);
+    }
+    pts.push(pts[0].slice());
+    const S = Math.sin(Math.PI / 3);
+    for (let k = 0; k < d; k++) {
+      const next = [];
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [x1, y1] = pts[i], [x2, y2] = pts[i + 1];
+        const dx = (x2 - x1) / 3, dy = (y2 - y1) / 3;
+        const ax = x1 + dx, ay = y1 + dy;
+        const bx = x1 + 2 * dx, by = y1 + 2 * dy;
+        // bump rotated outward (canvas y-down, clockwise winding)
+        const px = ax + dx * 0.5 + dy * S;
+        const py = ay + dy * 0.5 - dx * S;
+        next.push([x1, y1], [ax, ay], [px, py], [bx, by]);
+      }
+      next.push(pts[pts.length - 1]);
+      pts = next;
+    }
+    cache[d] = pts;
+    return pts;
+  }
+
+  function raster() {
+    const key = depth + '|' + paletteId;
+    if (key === rasterKey) return;
+    rasterKey = key;
+    kctx.fillStyle = activePalette.bg;
+    kctx.fillRect(0, 0, KOCH_RES, KOCH_RES);
+    for (let d = 0; d <= depth; d++) {
+      const pts = kochPoints(d);
+      kctx.strokeStyle = activePalette.colors[d % 6];
+      kctx.lineWidth = d === depth ? 2.5 : 1;
+      kctx.beginPath();
+      for (let i = 0; i < pts.length; i++) {
+        const sx = (pts[i][0] * 0.5 + 0.5) * KOCH_RES;
+        const sy = (pts[i][1] * 0.5 + 0.5) * KOCH_RES;
+        if (i === 0) kctx.moveTo(sx, sy); else kctx.lineTo(sx, sy);
+      }
+      kctx.stroke();
+    }
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, kCanvas);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  }
+
+  function init() {
+    if (inited) return;
+    inited = true;
+    initBlit();
+    kCanvas = document.createElement('canvas');
+    kCanvas.width = kCanvas.height = KOCH_RES;
+    kctx = kCanvas.getContext('2d');
+    tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, KOCH_RES, KOCH_RES);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    reset();
+  }
+
+  function reset() {
+    depth = 0;
+    stepCount = 0;
+    holdSteps = 0;
+    rasterKey = '';
+  }
+
+  function step() {
+    stepCount++;
+    if (depth >= KOCH_MAX_DEPTH) { holdSteps++; return; }
+    if (stepCount >= KOCH_STEPS_PER_DEPTH) {
+      stepCount = 0;
+      depth++;
+    }
+  }
+
+  function advance() {
+    if (depth < KOCH_MAX_DEPTH) { depth++; stepCount = 0; }
+  }
+
+  function render(vw, vh) {
+    raster();
+    // contain-fit the square texture, centered
+    const S = Math.min(vw, vh) * 0.95;
+    blit(tex, [vw / S, vh / S], [-(vw - S) / 2 / S, -(vh - S) / 2 / S]);
+  }
+
+  return {
+    id: 'koch', name: 'Koch snowflake',
+    init, reset, step, render,
+    onClick() { advance(); },
+    cameraTarget() { return scale; },
+    speedUnit: 'steps / s',
+    hint: 'Click the canvas to refine immediately.',
+    needsReseed() { return depth >= KOCH_MAX_DEPTH && holdSteps > KOCH_STEPS_PER_DEPTH * 2; },
+    hud() {
+      return [
+        { label: 'Depth', value: `${depth} / ${KOCH_MAX_DEPTH}` },
+        { label: 'Segments', value: String(3 * 4 ** depth) },
+      ];
+    },
+  };
+})();
+
+/* ================= engine registry ================= */
+
+const ENGINES = { uw, mandelbrot, koch };
+let activeEngine = uw;
+
+/* ================= crossfade reseed ================= */
+
+const fadeCanvas = document.getElementById('fade');
+const fadeCtx = fadeCanvas.getContext('2d');
+
+function snapshotFade() {
+  fadeCanvas.width = viewW;
+  fadeCanvas.height = viewH;
+  activeEngine.render(viewW, viewH);
+  fadeCtx.drawImage(canvas, 0, 0);
+  fadeCanvas.classList.remove('fading');
+  fadeCanvas.style.opacity = '1';
+  void fadeCanvas.offsetWidth; // force reflow so the transition starts from 1
+  fadeCanvas.classList.add('fading');
+  fadeCanvas.style.opacity = '0';
+}
+
+function reseedWithCrossfade() {
+  snapshotFade();
+  activeEngine.reset();
+  if (!activeEngine.ownsCamera) scale = 24;
+}
+
+/* ================= mode switching ================= */
+
+const engineControlsEl = document.getElementById('engineControls');
+const hudEl = document.getElementById('hud');
+const hintEl = document.getElementById('hint');
+const speedUnitEl = document.getElementById('speedUnit');
+let hudValueEls = [];
+
+function buildEngineUI() {
+  engineControlsEl.innerHTML = '';
+  activeEngine.buildControls?.(engineControlsEl);
+  hudEl.innerHTML = '';
+  hudValueEls = activeEngine.hud().map(row => {
+    const div = document.createElement('div');
+    div.className = 'stat';
+    const label = document.createElement('span');
+    label.textContent = row.label;
+    const value = document.createElement('b');
+    div.append(label, value);
+    hudEl.appendChild(div);
+    return value;
+  });
+  hintEl.textContent = activeEngine.hint;
+  speedUnitEl.textContent = activeEngine.speedUnit;
+  document.querySelectorAll('.mode').forEach(b =>
+    b.classList.toggle('active', b.dataset.mode === activeEngine.id));
+}
+
+function setMode(id) {
+  const next = ENGINES[id];
+  if (!next || next === activeEngine) return;
+  snapshotFade();
+  activeEngine = next;
+  activeEngine.init();
+  activeEngine.reset();
+  scale = 24;
+  buildEngineUI();
+  updateURL();
+}
+
+document.querySelectorAll('.mode').forEach(b =>
+  b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+/* ================= controls ================= */
+
+function setPalette(id) {
+  paletteId = id;
+  const p = PALETTES[id];
+  activePalette = {
+    ...p,
+    colorsRgb: new Float32Array(p.colors.flatMap(hexToRgb)),
+    bgRgb: new Float32Array(hexToRgb(p.bg)),
+  };
+  document.querySelectorAll('.swatch').forEach(el =>
+    el.classList.toggle('active', el.dataset.palette === id));
+}
+
+const swatchBox = document.getElementById('palettes');
+for (const [id, p] of Object.entries(PALETTES)) {
+  const btn = document.createElement('button');
+  btn.className = 'swatch';
+  btn.dataset.palette = id;
+  btn.innerHTML = `<span class="dots">${p.colors.slice(0, 5).map(c => `<i style="background:${c}"></i>`).join('')}</span>${p.name}`;
+  btn.addEventListener('click', () => { setPalette(id); updateURL(); });
+  swatchBox.appendChild(btn);
+}
+setPalette(paletteId);
+
+const speedInput = document.getElementById('speed');
+const speedVal = document.getElementById('speedVal');
+speedInput.value = String(speed);
+speedVal.textContent = String(speed);
+speedInput.addEventListener('input', () => {
+  speed = parseInt(speedInput.value, 10);
+  speedVal.textContent = String(speed);
+  updateURL();
+});
+
+const pauseBtn = document.getElementById('pause');
+pauseBtn.addEventListener('click', () => {
+  paused = !paused;
+  pauseBtn.textContent = paused ? 'Resume' : 'Pause';
+});
+
+document.getElementById('reseed').addEventListener('click', reseedWithCrossfade);
+
+canvas.addEventListener('click', e => {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = canvas.getBoundingClientRect();
+  const px = (e.clientX - rect.left) * dpr;
+  const pyUp = (rect.bottom - e.clientY) * dpr; // flip to match gl_FragCoord
+  const simX = (px - 0.5 * viewW) / scale + 2048 + 0.5;
+  const simY = (pyUp - 0.5 * viewH) / scale + 2048 + 0.5;
+  activeEngine.onClick(simX, simY, px, pyUp);
+});
+
+/* ================= HUD ================= */
+
+let hudLast = 0;
+function updateHud(now) {
+  if (now - hudLast < 250) return;
+  hudLast = now;
+  const rows = activeEngine.hud();
+  for (let i = 0; i < hudValueEls.length && i < rows.length; i++) {
+    hudValueEls[i].textContent = rows[i].value;
+  }
+}
+
+/* ================= boot ================= */
+
+function boot() {
+  const mode = ENGINES[params.get('mode')] ? params.get('mode') : 'uw';
+  activeEngine = ENGINES[mode];
+  activeEngine.init();
+
+  const rule = params.get('rule');
+  if (rule) {
+    try { uw.setRule(rule, params.get('nb') === 'moore' ? 1 : 0); } catch (e) { /* keep default */ }
+  }
+  const formula = params.get('formula');
+  if (formula) {
+    mandelbrot.init();
+    try { mandelbrot.setFormula(formula); } catch (e) { /* keep default */ }
+  }
+
+  activeEngine.reset();
+  buildEngineUI();
+}
+boot();
+
+/* ================= main loop ================= */
+
+let last = performance.now();
+let acc = 0;
+
+function frame(now) {
+  const dt = Math.min(now - last, 250); // clamp after tab switch
+  last = now;
+
+  if (!paused) {
+    acc += dt;
+    const stepMs = 1000 / speed;
+    let steps = 0;
+    while (acc >= stepMs && steps < 8) {
+      activeEngine.step(dt);
+      acc -= stepMs;
+      steps++;
+    }
+    if (steps === 8) acc = 0; // can't keep up, drop backlog
+  }
+
+  activeEngine.tick?.(now, dt);
+
+  if (activeEngine.needsReseed()) {
+    reseedWithCrossfade();
+  }
+
+  if (!activeEngine.ownsCamera) {
+    scale += (activeEngine.cameraTarget() - scale) * 0.04;
+  }
+  activeEngine.render(viewW, viewH);
+  updateHud(now);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
